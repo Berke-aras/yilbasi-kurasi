@@ -63,6 +63,14 @@ h1{font-size:11.3vw;margin:14px 0}p{max-width:340px}
 #people button[aria-pressed=true]{color:#153e37;background:#ffe1a3;border-color:#ffe1a3}
 #people button[aria-pressed=true]::before{content:'✓'}
 #start:disabled{opacity:.58}
+#saved{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:15px}
+#saved:empty{display:none}
+#saved button{font-size:14px;padding:10px 16px}
+#cardImage{display:block;width:min(100%,40svh);height:auto;aspect-ratio:4/5;margin:4px auto 16px;border-radius:13px}
+#download{font:650 16px system-ui;letter-spacing:0;padding:14px 8px;border-radius:32px}
+#download+small{margin-top:16px;font-size:13px}
+dialog:has(#cardImage){padding:38px 22px 12px}
+#done{background:none;color:#175548;padding:8px}
 #back{background:transparent;color:#175548;margin:12px auto 0;border:1px solid #17554855}
 #back:hover{background:#17554812}
 #question{font-size:clamp(28px,7vw,35px);margin:16px 0 24px}
@@ -327,6 +335,67 @@ function show(html){
 el('close').onclick=()=>modal.close()
 modal.onclose=()=>{el('content').replaceChildren()}
 const gifts={"10e311be7a794c4c":["HMbH/Et36f2LxbAOiuqErXDGdbGZqmyqaqu6EyNd8alfFpl5Bbc+xNZjslM=","8OscsGUPvW9s9fvNvuvfjj0bFRYhfJ2GXNo4ORtSBIJjyZjjnSmp//qSFsE="],"80fc76bed09d03c4":["XYYNaoHR9mEvMjlzyLP9ajYVoMUlX7JEFVuC82ktj7ROpdi7x5pJsTSuGMyg","q3+hAYoVnCQGRdJFfWCxYa/J3v1tjxGt/0Futbw6LxmcRPRPIs5Hm6fYfjuxUw=="],"84164703529dd3f5":["0DhUt0SCcBPPgZz4g2/6FaZDdUfoWaCxkGzGbNGcvoyo8N0vIX4LybgOGxY=","25FAkCUiTJBE3l0GHgKeQsOF84EDhYjdhpbKG8oSb9tSCee07WRJKTVIufN8"],"0b173832859fbae1":["s42Sr7B/FgekzrAJHPowtXe6EntAuMuKXXmDgIeUD8ffgufGXCF4sJEqSlVFIg==","vTcCIKjZl5wep2FvmhwNPkxYBeyA5KMX8XFOuAxAhCtvPGwVROSJuJxav0c="],"822d236322ebee69":["z8ArjovLiKceFPk0+4xmMmX0Bfmty7sj7YaOyoUzo/P/NrfVhxruZ9evOY0=","fvTv1apLUMBiAsIHO9l2OoeNn+wgigJH3cE0QAUizNIpURCWm19QBVP15opd"],"2e097598abf1f474":["pjAX3KgAgDQWFLLIUVwIakFtEjXsxCpzLwaiwHu5ctmmQJzQTxFxY66FG9Vl","aFi9yeMqIEO9S2DLjN5CGOK0O5d4SrGqCLNSIbhJqe28SpvsFYMSHWFSI8Y="],"b821a37b83c57f3a":["6Oq53fwhxm3V6VMCK4A+xnVFw+1d3npecPS4gMYbgoUkc6HE3RPNVFI9cA0=","9s5kJjA00poTh6B0J2TJSlGHoRYPePrXdVD5YTK3Je7AP0SXsnepZYMijuLs"],"cffa45383903ebe8":["eXRCI0tV1IBDiq8g7IxZ5Zx1oA00rg3brCs9WFSsmdL+RoFWRLyPmWEIKhpj","C2YFy9i9OK4Ao+pPpdG+8gyyYa2m9sIXKsy9pZYhKjMmrXdb8d7PA6fnjGo="],"e4a6dbec6d307575":["E5z4ZTew+lWvgqAKiwFusbpzBSA+qAHUlffh/v1vb0LFaDBGfXEqL27Au1I=","y4v2SxpDxVrDJHcapQ5kMh53tAszu0vJl0ibsfdaNkEKLAPPj1cAfpNOjIM+"],"c5b8e035e9bacb1a":["2kRW9sgzTAz760dyFdXeYytaLDP2fY892Fgji5X9l25zU0iafUgnmRXdDeEn","JAxPYlt+JVJMJhPJxHzvFJezO8X7jbW3B4KUA4uX7BL8hY5bzo558FhID6c="]}
+const endpoint='https://kim-kime-kura-27.harmoniousdate16.chatgpt.site/draws'
+const hex=buf=>Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('')
+const digest=async text=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))
+let device=hex(crypto.getRandomValues(new Uint8Array(24)))
+try{
+ device=localStorage.getItem('kk-device')||device
+ localStorage.setItem('kk-device',device)
+}catch{}
+const owned=new Set()
+try{for(const id of JSON.parse(localStorage.getItem('kk-drawn')||'[]'))owned.add(id)}catch{}
+async function record(id,secret){
+ const body=JSON.stringify({id,owner:await digest(device+id),proof:await digest('claim:'+secret)})
+ const r=await fetch(endpoint,{method:'POST',body,signal:AbortSignal.timeout(12000)})
+ if(r.status===409)return false
+ if(!r.ok||!(await r.json()).ok)throw Error('offline')
+ owned.add(id)
+ try{localStorage.setItem('kk-drawn',JSON.stringify([...owned]))}catch{}
+ return true
+}
+
+function downloadCard(name,target){
+ const card=document.createElement('canvas')
+ card.width=1080;card.height=1350
+ const c=card.getContext('2d'),gold='#ffda8b',cream='#fff6dc'
+ const bg=c.createRadialGradient(540,620,80,540,620,870)
+ bg.addColorStop(0,'#21685d');bg.addColorStop(1,'#062628')
+ c.fillStyle=bg;c.fillRect(0,0,1080,1350)
+ c.strokeStyle=gold;c.lineWidth=3;c.strokeRect(42,42,996,1266)
+ c.lineWidth=1;c.strokeRect(54,54,972,1242)
+ function label(str,y,font,color=cream){
+  c.textAlign='center';c.fillStyle=color;c.font=font;c.fillText(str,540,y,890)
+ }
+ for(let i=0;i<130;i++){
+  const x=78+(i*907)%924,y=80+(i*i*67)%1180
+  if(x>175&&x<905&&y>130&&y<1200)continue
+  c.fillStyle=i%4?'#fff8da70':gold
+  const size=i%5+2
+  c.fillRect(x,y,size,size)
+  if(i%7===0){c.fillRect(x-9,y,22,4);c.fillRect(x,y-9,4,22)}
+ }
+ label('✦   2 0 2 7   ✦',161,'bold 36px sans-serif',gold)
+ label('Yılbaşı Kurası',274,'bold italic 99px Georgia',cream)
+ c.strokeStyle=gold;c.lineWidth=19
+ for(const s of [-1,1]){
+  c.beginPath();c.moveTo(540,450);c.bezierCurveTo(540+s*138,235,540+s*194,470,540,450);c.stroke()
+ }
+ c.fillStyle='#cf4038';c.fillRect(409,455,262,179)
+ c.fillStyle='#972e32';c.fillRect(409,492,262,22)
+ c.fillStyle='#ff6150';c.fillRect(393,440,294,56)
+ c.fillStyle=gold;c.fillRect(513,440,54,194)
+ label(name+',',755,'bold 65px Georgia')
+ label('bu yıl hediye alacağın kişi',823,'42px sans-serif')
+ label(target,985,'bold 133px Georgia',gold)
+ label('✦   Aramızda kalsın   ✦',1120,'italic 43px Georgia')
+ label('K İ M   K İ M E ?',1240,'bold 28px sans-serif',gold)
+ const url=card.toDataURL('image/png')
+ el('download').href=url
+ el('cardImage').src=url
+ el('cardImage').alt=name+', bu yıl hediye alacağın kişi '+target
+}
+
 el('help').onclick=()=>show('<h2>Nasıl oynanır?</h2><p>Önce kendi ismini seç. Kâğıtları istediğin kadar karıştır. Birine dokunarak bu yıl kime hediye alacağını öğren.</p><br><p>Her kişiye bir isim ayrıldı. Tekrar açtığında aynı ismi görürsün. Bu bağlantıyı sadece grubunla paylaş.</p>')
 window.onhashchange=()=>location.reload()
 let reveal
@@ -346,13 +415,19 @@ async function openInvite(id,secret){
    busy=true
    try{
     const target=await read(1)
-    show('<div>✦ GİZLİ SONUCUN ✦</div><h2 id="match"></h2><p>Bu yıl ona hediye alıyorsun. Aramızda kalsın!</p><button id="done">Sonucu gizle</button>')
-    el('match').textContent=target
+    if(!await record(id,secret)){
+     show('<h2>Kura çekilmiş</h2><p>Bu isim için başka bir cihazdan kura çekildi. Kendi adını seçerek devam et.</p><button id="returnList">Listeye dön</button>')
+     el('returnList').onclick=()=>location.reload()
+     return
+    }
+    show('<img id="cardImage"><a id="download" class="primary" download="Yilbasi-Kura-Karti-2027.png">Kura kartını indir ↓</a><small>Telefonda karta basılı tutarak da kaydedebilirsin.</small><button id="done">Sonucu gizle</button>')
+    downloadCard(name,target)
     el('done').onclick=()=>modal.close()
     el('intro').textContent=name+', sonucunu tekrar görmek için kâğıda dokun.'
     mix.hidden=true
+    el('hint').textContent='Kartını kaydet ve kimseyle paylaşma.'
     papers(1)
-   }catch{show('<p>Bağlantını kontrol edip tekrar dene.</p>')}
+   }catch{show('<p>Kayıt doğrulanamadı. İnternetini kontrol edip tekrar dene.</p>')}
    finally{busy=false}
   }
   papers(6)
@@ -363,7 +438,7 @@ async function openInvite(id,secret){
  }
 }
 
-const group="RJEkMzGgOQxkiCgprtJt+J3iMrvMwO//ojdfVxu9RMR0/vF/U1naeB6oApIVmtWCPoLRzjVj4LDyBTLYMz1GLlO0WCRrL4EFtWdccUTFbkDUdWL8csEGkdvIMHx7xVL6oFrHOb1zJYzSJJ5JXmbBvjm60PnQmUIArUrozWs+jBG+xpP+1yzQiBQAkY3bg99GHE1xbRrYc0MuShKX3yNG9nudZeySfVXRA67yzdLl96vUYqBJB+btuQxxs5Yv1EBv/BdmpgkXrBIKnznj6hCnum5isfuxKJseKXWqfAZ66pAnxb96llgh51QugmCINVexw99eMxjhM4Tn660EHdITBNKK4kXajUD/POG5tHqRecv1r/PeIDWLcoYbqS275heFjqOYAhusIMMX3GILLWYFaiDcRuVcSeMd2Yhxh+iYUr9c1JjDMmKeZsqjyZAJOkR6dp9wcpJwHVEkuyIXdMxuyrOUyH9IRGOyIEuz5VyAoB7B697V737R0BEMjjICxfsLn30b3kxNHUVgeD3CJkBvm/Wx6SOBu7EHeRS2OiiPjkQY4Kc3qsFbKS63jzjSqitf+pvz9oE38UCsQvJ1beYV1rs65QhiH7OAv1Nz7Jb3IyjYDTrVnH3Fh1kV1uzHQVkO0zqeDvcpXDjd/E4dY46HFtbArqbHjG1J/ptMXq0l6NJgxhQv1uL0Mr/jRu4Dr1Ybb/MRPKhcXoH0ZDaysG+Dt+rHSnWLYxNIS8bejAtsU0qqV7fXiPfPVJguHoQ/wae1Cr4Uraoyl0dzGJUAG+G3zZrWPXZm+g5SOlJW7nNuGKg0IZlevBtUIdLxgSOywh7uei3bxcXBPD9jyirMoPcuYKdY/G7U2ksN7MQAqxiEv344vDmrmKwcTubrlRXYD0Sf"
+const group="8KG2+BQKLX8V8BokAnwgmRVQ+sdl9610R76NGShie4aGU5INvZJM4YEZuE6N34Y6M5OOLJaydnuCEG/73LtXB+HNUAbQgH8o7xoU6Pocpg9ruF6Xn7FGmC/xi6fSRcPAeCuM3MVs7tf8fSgdwTagSOfgFSLZChb4bNJ96aWVpBdGi7hx3Z3v38XlHu7/asBt/iXFUWsukZPBvIV/MCP45sFtWEMa4kCZ1Y6vd8NpdBgFyV2eXfYztNpBxOzvmg7mEoauut3qmCbHmlv/5c7vxLnbOtTDUTetCz/wwn73U/YKJ+HTJ6Iicgy7RrOURCHuH6JprcM9rjZp6FIwNa9FMDYJV8JW7BIRQVb+FcGwtYjcorrF2NKSyBZFoUwh6/QuCM1HGLFDsI+9W9ddxp+ctIUdUm9Z0pqM3K4etM72iqiooNPeOgPvaFodFR9qfvJffoAE2tpU/uRLqpzFOkcLh3uIrvqB+7RoxX06OTvAz8Fd9qXrq86cbgfjDjAqmH34yAL6PQaC+UfVGnc8J4UdrzkD6yHwRlmQBTPf88MA0Kmn9nEU143QZnwzA69TsLwu+D0rRlvP8JveU/gncGis0eRpcd+fFjpOYWB8vug9CqMdYvTvRLCiULhvBc4LONQO9E3XkXIPc30wWWVK8BuvMcx94GSpx/8FNwkKWuZy2BcS1o0+OQjfH20NAJvxTqcj8BUSH6/ehjrelmxLcROu1WJoKPBQoq65FDST2q7BJRhKvP/OpEkcoNOk4g8TFaiC+9aRDNbOIUw4l11w/ELJH3UXOU+WN5tDY5Ark7wVwnDqHW758cfynbyJegC8sgcffuOtskZ1ZnMQq+doGFxwUmjODv6IDzl1nzNpGVcPqJ4JdxRuEw5WXR1OXbgz5miM"
 const people=el('people')
 const decode64=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 async function decrypt(secret,data){
@@ -381,7 +456,65 @@ function choose(roster){
  start.firstElementChild.textContent='Ben buyum'
  el('intro').textContent='Yılbaşı kurasına katılmak için adını seç.'
  el('hint').textContent='Lütfen yalnızca kendi adını seç.'
- let selected
+ const saved=document.createElement('div')
+ saved.id='saved'
+ el('hint').after(saved)
+ const entries=[]
+ let selected,timer,stopped=false,refreshing=false
+ people.hidden=start.hidden=true
+ el('intro').textContent='İsimler yükleniyor…'
+ async function begin(id,secret,again=false){
+  stopped=true
+  clearTimeout(timer)
+  people.hidden=start.hidden=saved.hidden=true
+  title.innerHTML=originalTitle
+  el('intro').textContent='Kâğıtlar hazırlanıyor…'
+  await openInvite(id,secret)
+  scene.hidden=start.hidden=false
+  start.firstElementChild.textContent='Listeye dön'
+  start.onclick=()=>location.reload()
+  el('hint').textContent='Bir kâğıda dokunarak sonucunu aç.'
+  if(again)await reveal()
+ }
+ async function refresh(){
+  if(stopped||refreshing)return
+  refreshing=true
+  clearTimeout(timer)
+  try{
+   const r=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(10000)})
+   if(!r.ok)throw Error()
+   const taken=new Set(await r.json())
+   if(stopped)return
+   let remaining=0
+   for(const [b,id,secret] of entries){
+    b.hidden=taken.has(id)
+    if(!b.hidden){remaining++;continue}
+    if(selected===b){
+     selected=null
+     b.setAttribute('aria-pressed','false')
+     start.disabled=true
+     if(el('yes'))modal.close()
+    }
+    if(owned.has(id)&&!b.saved){
+     const again=document.createElement('button')
+     again.textContent=b.textContent+' · Kartımı aç'
+     again.onclick=()=>begin(id,secret,true)
+     saved.append(again)
+     b.saved=true
+    }
+   }
+   people.hidden=start.hidden=!remaining
+   el('intro').textContent=remaining?'Yılbaşı kurasına katılmak için adını seç.':'Herkes kurasını çekti. Mutlu yıllar!'
+   el('hint').textContent=remaining?'Kurasını çekenlerin adı listeden kalkar.':''
+   if(!remaining)title.textContent='Kura tamamlandı'
+  }catch{
+   if(!stopped)el('hint').textContent='Liste güncellenemedi. Yeniden deneniyor…'
+  }finally{
+   refreshing=false
+   if(!stopped)timer=setTimeout(refresh,5000)
+  }
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
  for(const [name,id,secret] of roster){
   const b=document.createElement('button')
   b.textContent=name
@@ -397,19 +530,14 @@ function choose(roster){
     el('back').onclick=()=>{modal.close();b.focus()}
     el('yes').onclick=async()=>{
      modal.close()
-     people.hidden=start.hidden=true
-     title.innerHTML=originalTitle
-     el('intro').textContent='Kâğıtlar hazırlanıyor…'
-     await openInvite(id,secret)
-     scene.hidden=start.hidden=false
-     start.firstElementChild.textContent='İsim değiştir'
-     start.onclick=()=>location.reload()
-     el('hint').textContent='Bir kâğıda dokunarak sonucunu aç.'
+     await begin(id,secret)
     }
    }
   }
+  entries.push([b,id,secret])
   people.append(b)
  }
+ refresh()
 }
 async function enter(){
  const hash=location.hash.slice(1)
