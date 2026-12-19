@@ -56,6 +56,14 @@ h1{font-size:11.3vw;margin:14px 0}p{max-width:340px}
 .actions{gap:10px}button{font-size:14px;padding:14px 17px;gap:7px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#people:not(:empty){display:grid;grid-template-columns:1fr 1fr;width:min(410px,94%);gap:10px;max-height:none;overflow:visible;margin:22px auto}
+#people button{padding:10px 8px;min-height:45px;background:#ffffff0d;border-color:#ffffff47;border-radius:16px}
+#people button:hover{background:#ffffff20}
+#people button[aria-pressed=true]{color:#153e37;background:#ffe1a3;border-color:#ffe1a3}
+#people button[aria-pressed=true]::before{content:'✓'}
+#start:disabled{opacity:.58}
+@media(max-height:760px){#people:not(:empty){gap:7px;margin:14px auto}main:has(#people:not(:empty):not([hidden])) h1{font-size:min(10vw,54px)}}
 </style>
 <div id="sky" aria-hidden="true"></div>
 <header><a href="# " onclick="return false"><svg width="34" height="36" viewBox="0 0 34 36"><path d="M17 12C-5 9 10 -7 17 12C24 -7 39 9 17 12" stroke="#ffcf74" stroke-width="3" fill="none"/><rect x="4" y="13" width="26" height="20" rx="3" fill="#d94239"/><rect x="1" y="11" width="32" height="8" rx="2" fill="#ff6853"/><path stroke="#ffda83" stroke-width="5" d="M17 11V33"/></svg>Kim Kime?</a>
@@ -69,10 +77,10 @@ h1{font-size:11.3vw;margin:14px 0}p{max-width:340px}
 </div>
 <div id="people"></div>
 <div class="actions">
-<button id="mix"><svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-3m4-6q2-3 5-3h2m-3-3 3 3-3 3"/></svg>Karıştır</button>
-<button hidden class="primary" id="start"><span>Oda kur</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+<button id="mix" hidden><svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-3m4-6q2-3 5-3h2m-3-3 3 3-3 3"/></svg>Karıştır</button>
+<button hidden class="primary" id="start"><span>Kuraya geç</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
 </div>
-<small id="hint">Kişisel davet bağlantını kendine sakla.</small>
+<small id="hint">Davet bağlantını grubun dışında paylaşma.</small>
 </main>
 <dialog id="modal"><button id="close" aria-label="Kapat">×</button><div id="content"></div><div id="err" role="alert"></div></dialog>
 <script>
@@ -316,11 +324,10 @@ function show(html){
 el('close').onclick=()=>modal.close()
 modal.onclose=()=>{el('content').replaceChildren()}
 const gifts={"10e311be7a794c4c":["Wq1e5QfZErEtZJPbQP3/5gwDCpSw+j69oBICZf+DopGAc8+0FWdukClvn/8=","Z13hmitL89opZH1pXHu+iKhB/p2sBWocUTQZaRMEvnfem33Wc9S7AuLtEXA="],"80fc76bed09d03c4":["y+OJ3jke+HqmQCzeQWZQKQF/KoFZi6OGhixuBlE7e0ttZjFKDgOv2hR+MtU9","WJHJQxhdYwTU4D0bKGOY7EiQvZVQ2LCJjbdHhBcIOo4SAYo1l7YURc2Zz8alCg=="],"84164703529dd3f5":["n2joXUwoCQq/f+vj0Sn74LWKrTYx1slAeX6xOz/ryFRR1HlmSTqbZHTF8eQ=","d/eEmaWJKhycDoBJlHsYVzhteVjpdOlx8JYYTTzPMV2zZ8ZVcjlAaC0hKRb/"],"0b173832859fbae1":["tJEJgsnEDM5z+oDbCg/H82ci1AqTsXD73UYAEP9etQag913wx1tsQAcVvY6Siw==","BQ/c4iagNaFET8k0Ik2ylHWoc39zBUqgcofZgpEm20SpJKRU7fNNBNiGwJs="],"822d236322ebee69":["KkRWrv/sPKY3T6gEo3lw8UPEiBuokrQJo8V0CcOHsFQ/V0Pc+Ow0XjXNuJo=","JpGhCbxdDqLpPffdT68KxFjHYXK2zZSfAAHeqELgjT53OJ30Gr4t1ZUjwzoE"],"2e097598abf1f474":["rO5lFIwYUnyn3agHMg2kIu7zsX4V6ArT3H8qjXxt6UCAuYT9xxdR0jrRxLTC","LFVnd2EPCgqPZN6HGcp9jB3Fdf6UOwB0iKaBiN/5M6OHJHZZ9go/3l1F7n8="],"b821a37b83c57f3a":["YL89meNXyFhoPlY8wJJoZmHV96h8at+E5uaaIg7jQyrw5CHk0UPQgP7RqbA=","0c+gB9DKi1IEZ3JpR9nLg19FqDSjfd7k2Ao/JuC0lQF7Q46mwYdAlv8Pu7QF"],"cffa45383903ebe8":["KEpiWYNLtte/q6gAWXya41E9+MdPqTPMSg1dOuiK/t34YJZJvOg6r+DrNezk","O8MPvhUsubIcUkrrFP18sKlnicdJLJ8M93lN0UT97cQFvcDP0bmWWzUsOc4="],"e4a6dbec6d307575":["Hj2dVDUtTmzcjetSucQKkdrdAjGNYY8oYi8suTWwG0xxXlVdM5mmUuPNewU=","2E3ouGWBur4IXhYGJhBufSkRRSmS1ruFzom4UZxJ+R4USQds7Q5bFSfq7lQu"],"c5b8e035e9bacb1a":["2tugqqug086IFMKUrUFwVBo2DMTHo1L5JzZblshqvfNs1RZeKCuhz0dQgm5v","+1iWuJAHPBB0zuLyiJ5HZntHDmqsFuDMsK6bgX6/1V2w9Cfg0VSGgTHys7U="]}
-el('help').onclick=()=>show('<h2>Nasıl oynanır?</h2><p>Kâğıtları istediğin kadar karıştır. Birine dokunarak bu yıl kime hediye alacağını öğren.</p><br><p>Her kişiye bir isim ayrıldı. Tekrar açtığında aynı ismi görürsün. Bağlantını başkasına gönderme.</p>')
+el('help').onclick=()=>show('<h2>Nasıl oynanır?</h2><p>Önce kendi ismini seç. Kâğıtları istediğin kadar karıştır. Birine dokunarak bu yıl kime hediye alacağını öğren.</p><br><p>Her kişiye bir isim ayrıldı. Tekrar açtığında aynı ismi görürsün. Bu bağlantıyı sadece grubunla paylaş.</p>')
 window.onhashchange=()=>location.reload()
 let reveal
-async function openInvite(){
- const [id,secret]=location.hash.slice(1).split('.')
+async function openInvite(id,secret){
  try{
   const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
   async function read(i){
@@ -329,6 +336,7 @@ async function openInvite(){
    return new TextDecoder().decode(bytes).trim()
   }
   const name=await read(0)
+  mix.hidden=false
   el('intro').textContent=name+', kâğıtları karıştır ve birini seç.'
   reveal=async()=>{
    if(busy)return
@@ -346,11 +354,57 @@ async function openInvite(){
   }
   papers(6)
  }catch{
-  el('intro').textContent='Katılmak için sana gönderilen kişisel bağlantıyı aç.'
+  el('intro').textContent='Katılmak için grubuna gönderilen bağlantıyı aç.'
   mix.hidden=true
   paint([])
  }
 }
-openInvite()
+
+const group="hVemOrWdv7DRvjI29jKJeWzYRKoGrew2oRYnAjtCspkkTp+vIK3Q1hoQw+RH7wNocKIAXM/+8THQgYJN3j9JAUNP5A0uAKhbRNOQ3iKqMwFljeM5jeIvPaj+JP6MpFsOgGZeyJXLtBjJoHtpjfCl61bjFagN9JV/MsfpgsrXRQ8y/Y10HXrTErem6SgRMx8LCGYDyvgXlcenUDA30obEpWyjVeE0fhj1/cmLZ9VOmadHh+XXkhQjPD5Yks2/AmgI7L0sUt/a0GjLV7cmQ74+/u/oOe2sNHDwAQySUAhcx4d7eR7dYQQgloN/onpsCNHghcfXl/DUMpbs1z4BXQkbOszMkXPSNbU+U/yxLMPUdyGXrE9ncfxZXGHcViFnrhDuLYqHKlliWX31n/WoQtmm2wvuNNWIf0YKR/UoPSbjnND+MVBHJZ80gbR7qNncrD0K/ys5ma/pIGotUoj9cIYyywQiZCjblcTgu3y086/y0Zx9NZJ2H0ToFUffae0hsBao+PWfPgaMVo/I4BDc4qXg4TZuoZstlb8u0kgTWihoU80s2SAY1WcjKC0CbIx6FIU+dc+CfLwLlMciJvkBhePx1gafLQFbqJxGWurPcOLf9g5zWP5Ap3l3ClWna2vFBNmzujPR1boW0ADNKjsEi+K9gOpm+Trf9mgQDY0eWg+YAkUOnQY5JK4JkBv/CyjIL0TCNyt9T1Xb968FhqM4yP9SZbYbcyu6xx8Wo/2oSEvPQj1FNJkGRMJ/XDLn3CKxa1DyCfYIiR7PgreGPIcFlJ67zV77VcMQ0QTwUtjPfT4zHKT5Qjpi/60TcDiMYe7PTT1qzm5DAxJ44dYgxY/n3wxP42oColETwpOYyGnUMtusKJ/WoArDVq3GgjG4TpiU0Epm"
+const people=el('people')
+const decode64=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+async function decrypt(secret,data){
+ const key=await crypto.subtle.importKey('raw',decode64(secret),'AES-GCM',false,['decrypt'])
+ const bytes=decode64(data)
+ const result=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))
+ return new TextDecoder().decode(result).trim()
+}
+function choose(roster){
+ scene.hidden=mix.hidden=true
+ start.hidden=false
+ start.disabled=true
+ start.firstElementChild.textContent='Kuraya geç'
+ el('intro').textContent='Sen hangisisin? Kendi adını seç.'
+ el('hint').textContent='Her kişi yalnızca kendi adına kura çekmeli.'
+ let selected
+ for(const [name,id,secret] of roster){
+  const b=document.createElement('button')
+  b.textContent=name
+  b.setAttribute('aria-pressed','false')
+  b.onclick=()=>{
+   selected?.setAttribute('aria-pressed','false')
+   selected=b
+   b.setAttribute('aria-pressed','true')
+   start.disabled=false
+   start.firstElementChild.textContent=name+' olarak devam et'
+   start.onclick=()=>{
+    people.hidden=true
+    scene.hidden=mix.hidden=false
+    start.firstElementChild.textContent='İsim değiştir'
+    start.onclick=()=>location.reload()
+    el('hint').textContent='Bir kâğıda dokunarak sonucunu aç.'
+    openInvite(id,secret)
+   }
+  }
+  people.append(b)
+ }
+}
+async function enter(){
+ const hash=location.hash.slice(1)
+ if(!hash.startsWith('oda-'))return openInvite(...hash.split('.'))
+ try{choose(JSON.parse(await decrypt(hash.slice(4),group)))}
+ catch{el('intro').textContent='Davet bağlantısını eksiksiz açtığından emin ol.';paint([])}
+}
+enter()
 
 </script></html>
