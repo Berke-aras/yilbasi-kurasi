@@ -63,6 +63,9 @@ h1{font-size:11.3vw;margin:14px 0}p{max-width:340px}
 #people button[aria-pressed=true]{color:#153e37;background:#ffe1a3;border-color:#ffe1a3}
 #people button[aria-pressed=true]::before{content:'✓'}
 #start:disabled{opacity:.58}
+#back{background:transparent;color:#175548;margin:12px auto 0;border:1px solid #17554855}
+#back:hover{background:#17554812}
+#question{font-size:clamp(28px,7vw,35px);margin:16px 0 24px}
 @media(max-height:760px){#people:not(:empty){gap:7px;margin:14px auto}main:has(#people:not(:empty):not([hidden])) h1{font-size:min(10vw,54px)}}
 </style>
 <div id="sky" aria-hidden="true"></div>
@@ -360,7 +363,7 @@ async function openInvite(id,secret){
  }
 }
 
-const group="FFiXs6+VvUHONUvL7gY9UTJcofXCzVhNoa8FXNhzw5QNS6uIwdXkLK0gHFQT4N+aiC0ozxoh4nQun51oe1DuVM73Z3pLW4grwi5Pn4EWBCHwPon904gkbDQSAMz+BXn9AUFC29rSnnyBly6Pd5Q4NaQ55VpNUaBmSG3DRreVwxAVJa+uHoVkyyFoDlcDS8Kc3c25BnBPeuUiSzEosTTGhrk5QyYLBJ32O5e0spzAi3ArcWZmZk+9MVFyotT5SbSJV4U+lS+J7OrS+7oeEYl3Vm5xf6P4etnrENsFH2T1VV7QOkYQ3rpnpmapK+856lHUbf9TIV71OJpCVplOnfX+RoT1HEWmlj9DIWpobbqevtFmjWxEticN3he/sILsyQLHFmzkYAYv9t5XmNVIn1y0+xuQwP3IcqfQ+eOWQk8sWb9VsurtIBoLYDHU+dxiERONb4g2NL91y6t8kU0lsCOTGe8gxRZkHXVCpI/G5crA6NxFpuexZhwKwvrte6S8QAd6NH7AI10YL77JURyXq62fER/ugkybYw5h8umrgmoxJrWN3+oVFxX2wt0eqKamu7UTx/BdiGWxF6DzobhnmkB7Qo4OzPFG3tWbhrD8DWg1PHHbj2YxXYyt7ovHkZb2ARA1PDW6ZJT3vzZlt1pAkUGOPCjnlRA+DmAEginO4wO7UDKA2A58sauNMuyP8i98beU4Ag9OhOC/X4Q9TZRElsC2Zl4jXGhccomp8qxCG+X6jBjkBAPRNA0wVo6PwC6orbpiM9jPfRQ3xhdxk3g8EANJMNpJ97osrs7RwfpmlbtD1cIPAZiebx1pyPa6JDj6X1x1lqJThnxmhIHwb7H3WE+nMWe3brlj7t1Fpk/RPPNY1vPTGbpbAszSQt0dfWstsb2b"
+const group="RJEkMzGgOQxkiCgprtJt+J3iMrvMwO//ojdfVxu9RMR0/vF/U1naeB6oApIVmtWCPoLRzjVj4LDyBTLYMz1GLlO0WCRrL4EFtWdccUTFbkDUdWL8csEGkdvIMHx7xVL6oFrHOb1zJYzSJJ5JXmbBvjm60PnQmUIArUrozWs+jBG+xpP+1yzQiBQAkY3bg99GHE1xbRrYc0MuShKX3yNG9nudZeySfVXRA67yzdLl96vUYqBJB+btuQxxs5Yv1EBv/BdmpgkXrBIKnznj6hCnum5isfuxKJseKXWqfAZ66pAnxb96llgh51QugmCINVexw99eMxjhM4Tn660EHdITBNKK4kXajUD/POG5tHqRecv1r/PeIDWLcoYbqS275heFjqOYAhusIMMX3GILLWYFaiDcRuVcSeMd2Yhxh+iYUr9c1JjDMmKeZsqjyZAJOkR6dp9wcpJwHVEkuyIXdMxuyrOUyH9IRGOyIEuz5VyAoB7B697V737R0BEMjjICxfsLn30b3kxNHUVgeD3CJkBvm/Wx6SOBu7EHeRS2OiiPjkQY4Kc3qsFbKS63jzjSqitf+pvz9oE38UCsQvJ1beYV1rs65QhiH7OAv1Nz7Jb3IyjYDTrVnH3Fh1kV1uzHQVkO0zqeDvcpXDjd/E4dY46HFtbArqbHjG1J/ptMXq0l6NJgxhQv1uL0Mr/jRu4Dr1Ybb/MRPKhcXoH0ZDaysG+Dt+rHSnWLYxNIS8bejAtsU0qqV7fXiPfPVJguHoQ/wae1Cr4Uraoyl0dzGJUAG+G3zZrWPXZm+g5SOlJW7nNuGKg0IZlevBtUIdLxgSOywh7uei3bxcXBPD9jyirMoPcuYKdY/G7U2ksN7MQAqxiEv344vDmrmKwcTubrlRXYD0Sf"
 const people=el('people')
 const decode64=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
 async function decrypt(secret,data){
@@ -373,9 +376,11 @@ function choose(roster){
  scene.hidden=mix.hidden=true
  start.hidden=false
  start.disabled=true
- start.firstElementChild.textContent='Kuraya geç'
- el('intro').textContent='Sen hangisisin? Kendi adını seç.'
- el('hint').textContent='Her kişi yalnızca kendi adına kura çekmeli.'
+ const title=el('title'),originalTitle=title.innerHTML
+ title.innerHTML='Sen <em>kimsin?</em>'
+ start.firstElementChild.textContent='Ben buyum'
+ el('intro').textContent='Yılbaşı kurasına katılmak için adını seç.'
+ el('hint').textContent='Lütfen yalnızca kendi adını seç.'
  let selected
  for(const [name,id,secret] of roster){
   const b=document.createElement('button')
@@ -386,14 +391,21 @@ function choose(roster){
    selected=b
    b.setAttribute('aria-pressed','true')
    start.disabled=false
-   start.firstElementChild.textContent=name+' olarak devam et'
    start.onclick=()=>{
-    people.hidden=true
-    scene.hidden=mix.hidden=false
-    start.firstElementChild.textContent='İsim değiştir'
-    start.onclick=()=>location.reload()
-    el('hint').textContent='Bir kâğıda dokunarak sonucunu aç.'
-    openInvite(id,secret)
+    show('<div>✦ İSİM ONAYI ✦</div><h2 id="question"></h2><button id="yes" class="primary">Evet, benim</button><button id="back">Hayır, geri dön</button>')
+    el('question').textContent=name+' olduğuna emin misin?'
+    el('back').onclick=()=>{modal.close();b.focus()}
+    el('yes').onclick=async()=>{
+     modal.close()
+     people.hidden=start.hidden=true
+     title.innerHTML=originalTitle
+     el('intro').textContent='Kâğıtlar hazırlanıyor…'
+     await openInvite(id,secret)
+     scene.hidden=start.hidden=false
+     start.firstElementChild.textContent='İsim değiştir'
+     start.onclick=()=>location.reload()
+     el('hint').textContent='Bir kâğıda dokunarak sonucunu aç.'
+    }
    }
   }
   people.append(b)
